@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: docker.arvancloud.ir/postgres:17
+    container_name: auth-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: authenticationservice_db
+      POSTGRES_USER: authenticationservice_user
+      POSTGRES_PASSWORD: 1234authen@ir
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U authenticationservice_user -d authenticationservice_db",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mailhog:
+    image: docker.arvancloud.ir/mailhog/mailhog:latest
+    container_name: auth-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+
+volumes:
+  auth_postgres_data:
