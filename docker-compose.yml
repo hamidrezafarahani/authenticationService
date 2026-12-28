@@ -31,3 +31,6 @@ services:
 
 volumes:
   auth_postgres_data:
+
+
+# sudo docker exec -it auth-postgres psql -U authenticationservice_user authenticationservice_db
