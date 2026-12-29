@@ -1,0 +1,8 @@
+package ir.hamidrezafarahani.authenticationservice.enums;
+
+public enum ErrorCode {
+
+    VALIDATION_ERROR, EMAIL_ALREADY_REGISTERED, INVALID_CREDENTIALS, INVALID_REFRESH_TOKEN,
+
+    RESOURCE_NOT_FOUND, ACCESS_DENIED, INTERNAL_SERVER_ERROR
+}

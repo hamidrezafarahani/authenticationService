@@ -13,6 +13,7 @@ import ir.hamidrezafarahani.authenticationservice.dto.response.AuthResponse;
 import ir.hamidrezafarahani.authenticationservice.dto.response.AuthResult;
 import ir.hamidrezafarahani.authenticationservice.entity.User;
 import ir.hamidrezafarahani.authenticationservice.enums.RoleName;
+import ir.hamidrezafarahani.authenticationservice.exceptions.EmailAlreadyRegisteredException;
 import ir.hamidrezafarahani.authenticationservice.exceptions.InvalidRefreshTokenException;
 import ir.hamidrezafarahani.authenticationservice.repository.RoleRepository;
 import ir.hamidrezafarahani.authenticationservice.repository.UserRepository;
@@ -41,11 +42,11 @@ public class AuthServiceImpl implements AuthService {
         var email = request.email().trim().toLowerCase();
 
         if (userRepository.existsByEmailIgnoreCase(email)) {
-            throw new IllegalArgumentException("Email is already registered");
+            throw new EmailAlreadyRegisteredException();
         }
 
         var userRole = roleRepository.findByName(RoleName.USER)
-                .orElseThrow(() -> new IllegalStateException("ROLE_USER not found"));
+                .orElseThrow(() -> new IllegalStateException("role USER not found"));
 
         var user = new User();
 
