@@ -101,3 +101,9 @@ Desktop.ini
 # ==============================
 test-output/
 coverage/
+
+# ==============================
+# Develop
+# ==============================
+cookies.txt
+test-curl-command.txt

@@ -2,6 +2,8 @@ package ir.hamidrezafarahani.authenticationservice.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
+import ir.hamidrezafarahani.authenticationservice.config.properties.JwtProperties;
+
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

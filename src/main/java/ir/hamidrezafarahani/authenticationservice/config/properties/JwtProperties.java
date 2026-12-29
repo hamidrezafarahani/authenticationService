@@ -1,4 +1,4 @@
-package ir.hamidrezafarahani.authenticationservice.config;
+package ir.hamidrezafarahani.authenticationservice.config.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

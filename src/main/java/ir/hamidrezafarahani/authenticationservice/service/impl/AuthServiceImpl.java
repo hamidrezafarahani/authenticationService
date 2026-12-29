@@ -6,16 +6,19 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ir.hamidrezafarahani.authenticationservice.config.JwtProperties;
+import ir.hamidrezafarahani.authenticationservice.config.properties.JwtProperties;
 import ir.hamidrezafarahani.authenticationservice.dto.request.LoginRequest;
 import ir.hamidrezafarahani.authenticationservice.dto.request.RegisterRequest;
 import ir.hamidrezafarahani.authenticationservice.dto.response.AuthResponse;
+import ir.hamidrezafarahani.authenticationservice.dto.response.AuthResult;
 import ir.hamidrezafarahani.authenticationservice.entity.User;
 import ir.hamidrezafarahani.authenticationservice.enums.RoleName;
+import ir.hamidrezafarahani.authenticationservice.exceptions.InvalidRefreshTokenException;
 import ir.hamidrezafarahani.authenticationservice.repository.RoleRepository;
 import ir.hamidrezafarahani.authenticationservice.repository.UserRepository;
 import ir.hamidrezafarahani.authenticationservice.security.CustomUserDetails;
 import ir.hamidrezafarahani.authenticationservice.service.AuthService;
+import ir.hamidrezafarahani.authenticationservice.service.RefreshTokenService;
 import ir.hamidrezafarahani.authenticationservice.service.TokenService;
 import lombok.RequiredArgsConstructor;
 
@@ -26,13 +29,14 @@ public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
     private final JwtProperties jwtProperties;
 
     @Override
-    public AuthResponse register(RegisterRequest request) {
+    public AuthResult register(RegisterRequest request) {
 
         var email = request.email().trim().toLowerCase();
 
@@ -56,12 +60,16 @@ public class AuthServiceImpl implements AuthService {
 
         var accessToken = tokenService.generateAccessToken(userDetails);
 
-        return new AuthResponse(accessToken, "Bearer", jwtProperties.accessTokenExpiration(),
-                savedUser.getEmail());
+        var refreshToken = refreshTokenService.create(savedUser).rawToken();
+
+        var authResponse = new AuthResponse(accessToken, "Bearer",
+                jwtProperties.accessTokenExpiration(), savedUser.getEmail());
+
+        return new AuthResult(authResponse, refreshToken);
     }
 
     @Override
-    public AuthResponse login(LoginRequest request) {
+    public AuthResult login(LoginRequest request) {
 
         var email = request.email().trim().toLowerCase();
 
@@ -72,7 +80,38 @@ public class AuthServiceImpl implements AuthService {
 
         var accessToken = tokenService.generateAccessToken(userDetails);
 
-        return new AuthResponse(accessToken, "Bearer", jwtProperties.accessTokenExpiration(),
-                userDetails.getUsername());
+        var refreshToken = refreshTokenService.create(userDetails.getUser()).rawToken();
+
+        var authResponse = new AuthResponse(accessToken, "Bearer",
+                jwtProperties.accessTokenExpiration(), userDetails.getUsername());
+
+        return new AuthResult(authResponse, refreshToken);
+    }
+
+    @Override
+    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
+    public AuthResult refresh(String rawRefreshToken) {
+
+        var refreshResult = refreshTokenService.rotate(rawRefreshToken);
+
+        var userDetails = new CustomUserDetails(refreshResult.user());
+
+        if (!userDetails.isEnabled()) {
+            refreshTokenService.revoke(refreshResult.rawToken());
+            throw new InvalidRefreshTokenException();
+        }
+
+        var accessToken = tokenService.generateAccessToken(userDetails);
+
+        var response = new AuthResponse(accessToken, "Bearer",
+                jwtProperties.accessTokenExpiration(), userDetails.getUsername());
+
+        return new AuthResult(response, refreshResult.rawToken());
+    }
+
+    @Override
+    public void logout(String rawRefreshToken) {
+
+        refreshTokenService.revoke(rawRefreshToken);
     }
 }

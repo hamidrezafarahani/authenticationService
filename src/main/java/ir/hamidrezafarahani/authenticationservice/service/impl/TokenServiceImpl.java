@@ -10,7 +10,7 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 
 import org.springframework.stereotype.Service;
 
-import ir.hamidrezafarahani.authenticationservice.config.JwtProperties;
+import ir.hamidrezafarahani.authenticationservice.config.properties.JwtProperties;
 import ir.hamidrezafarahani.authenticationservice.security.CustomUserDetails;
 import ir.hamidrezafarahani.authenticationservice.service.TokenService;
 
