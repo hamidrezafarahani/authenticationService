@@ -1,0 +1,47 @@
+spring:
+    datasource:
+        url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/auth_test_db}
+        username: ${TEST_DB_USERNAME:authenticationservice_user}
+        password: ${TEST_DB_PASSWORD:1234authen@ir}
+        driver-class-name: org.postgresql.Driver
+
+    jpa:
+        hibernate:
+            ddl-auto: create-drop
+        show-sql: false
+
+    mail:
+        host: localhost
+        port: 1025
+        username:
+        password:
+        properties:
+            mail:
+                smtp:
+                    auth: false
+                    starttls:
+                        enable: false
+
+app:
+    security:
+        jwt:
+            issuer: auth-service-test
+            secret: ${TEST_JWT_SECRET:dGVzdC1zZWNyZXQta2V5LXRlc3Qtc2VjcmV0LWtleS0zMi1ieXRlcw==}
+            access-token-expiration: 900000
+
+        refresh-token:
+            expiration: 604800000
+            cookie-name: refresh_token
+            cookie-secure: false
+            same-site: Lax
+
+        password-reset:
+            expiration: 900000
+
+    frontend-url: http://localhost:3000
+
+    mail:
+        from: test@example.com
+
+server:
+    port: 0

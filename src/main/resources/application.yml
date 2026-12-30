@@ -4,8 +4,8 @@ spring:
 
     # PostgreSQL Configuration
     datasource:
-        url: jdbc:postgresql://localhost:5432/authenticationservice_db
-        username: authenticationservice_user
+        url: ${DB_URL:jdbc:postgresql://localhost:5432/authenticationservice_db}
+        username: ${DB_USERNAME:authenticationservice_user}
         password: ${DB_PASSWORD:1234authen@ir}
         driver-class-name: org.postgresql.Driver
 
