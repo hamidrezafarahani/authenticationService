@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import ir.hamidrezafarahani.authenticationservice.enums.ErrorCode;
 import ir.hamidrezafarahani.authenticationservice.exceptions.BusinessException;
 import ir.hamidrezafarahani.authenticationservice.exceptions.EmailAlreadyRegisteredException;
+import ir.hamidrezafarahani.authenticationservice.exceptions.InvalidCurrentPasswordException;
+import ir.hamidrezafarahani.authenticationservice.exceptions.InvalidPasswordResetTokenException;
 import ir.hamidrezafarahani.authenticationservice.exceptions.InvalidRefreshTokenException;
 import ir.hamidrezafarahani.authenticationservice.exceptions.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -93,6 +95,22 @@ public class GlobalExceptionHandler {
 
         return buildProblem(HttpStatus.UNAUTHORIZED, "Authentication failed",
                 "Invalid email or password", ErrorCode.INVALID_CREDENTIALS, request);
+    }
+
+    @ExceptionHandler(InvalidCurrentPasswordException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidCurrentPassword(
+            InvalidCurrentPasswordException exception, HttpServletRequest request) {
+
+        return buildProblem(HttpStatus.BAD_REQUEST, "Invalid current password",
+                exception.getMessage(), ErrorCode.INVALID_CURRENT_PASSWORD, request);
+    }
+
+    @ExceptionHandler(InvalidPasswordResetTokenException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidPasswordResetToken(
+            InvalidPasswordResetTokenException exception, HttpServletRequest request) {
+
+        return buildProblem(HttpStatus.BAD_REQUEST, "Invalid password reset token",
+                exception.getMessage(), ErrorCode.INVALID_PASSWORD_RESET_TOKEN, request);
     }
 
     private ResponseEntity<ProblemDetail> buildProblem(HttpStatus status, String title,

@@ -1,0 +1,66 @@
+spring:
+    application:
+        name: authenticationservice
+
+    # PostgreSQL Configuration
+    datasource:
+        url: jdbc:postgresql://localhost:5432/authenticationservice_db
+        username: authenticationservice_user
+        password: ${DB_PASSWORD:1234authen@ir}
+        driver-class-name: org.postgresql.Driver
+
+    # JPA / Hibernate Configuration
+    jpa:
+        hibernate:
+            ddl-auto: update
+        show-sql: true
+        properties:
+            hibernate:
+                format_sql: true
+        open-in-view: false
+
+    # Mail Configuration
+    mail:
+        host: ${MAIL_HOST:localhost}
+        port: ${MAIL_PORT:1025}
+        username: ${MAIL_USERNAME:}
+        password: ${MAIL_PASSWORD:}
+        properties:
+            mail:
+                smtp:
+                    auth: false
+                    starttls:
+                        enable: false
+                    connectiontimeout: 5000
+                    timeout: 5000
+                    writetimeout: 5000
+
+# Mail
+app:
+    mail:
+        from: ${MAIL_FROM:no-reply@example.com}
+
+    # JWT Configuration
+    security:
+        jwt:
+            issuer: https://authenticationservice
+            secret: ${JWT_SECRET}
+            access-token-expiration: 900000
+
+        # Refresh Token Configuration
+        refresh-token:
+            expiration: 604800000
+            cookie-name: refresh_token
+            cookie-secure: false
+            same-site: Lax
+
+        # Password Reset
+        password-reset:
+            expiration: 900000
+
+    # CORS Protection
+    frontend-url: ${FRONTEND_URL:http://localhost:3000}
+
+# Server Configuration
+server:
+    port: 8080
